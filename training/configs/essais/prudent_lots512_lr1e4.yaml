@@ -1,0 +1,25 @@
+# Essai driver3 : prudent, lots de 512 et apprentissage plus doux, choc mur a 5, learning_rate 0,0001.
+
+graine: 2
+pas: 2000000
+envs: 8
+eval_episodes: 2
+
+ppo:
+  n_steps: 512
+  batch_size: 128
+  gamma: 0.99
+  learning_rate: 0.0001
+
+env:
+  pas_max: 3000
+  fin_sur_choc: true
+  meteo: true
+  adversaires: []
+
+recompense:
+  cout_temps: 0.03
+  poids_douceur: 0.05
+  penalite_choc: 5.0
+  penalite_contact: 1.0
+  penalite_dnf: 10.0

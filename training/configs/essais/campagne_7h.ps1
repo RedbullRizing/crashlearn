@@ -6,6 +6,7 @@ param(
     [int]$MinutesParRun = 46,
     [int]$MinutesEvaluation = 30,
     [int[]]$SauvegardesEvaluees = @(300, 500, 1000, 1500, 2000, 2500),
+    [string[]]$Selection = @('reference', 'prudent', 'lots512', 'prudent_lots512', 'cout02'),
     [switch]$VerifierSeulement,
     [switch]$AutoriserBatterie
 )
@@ -14,12 +15,9 @@ $ErrorActionPreference = 'Stop'
 $racine = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
 Set-Location $racine
 
-$configurations = [ordered]@{
-    'reference'       = 'training/configs/driver3.yaml'
-    'prudent'         = 'training/configs/essais/prudent.yaml'
-    'lots512'         = 'training/configs/essais/lots512.yaml'
-    'prudent_lots512' = 'training/configs/essais/prudent_lots512.yaml'
-    'cout02'          = 'training/configs/essais/cout02.yaml'
+$configurations = [ordered]@{}
+foreach ($nom in $Selection) {
+    $configurations[$nom] = if ($nom -eq 'reference') { 'training/configs/driver3.yaml' } else { "training/configs/essais/$nom.yaml" }
 }
 
 Add-Type -AssemblyName System.Windows.Forms
