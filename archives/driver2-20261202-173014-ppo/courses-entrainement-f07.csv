@@ -1,0 +1,35 @@
+﻿circuit;meteo;resultat;tours;total_s;chocs
+Austin;sec;arrivée;80.8 80.8 80.5;242.1;0
+Austin;pluie;arrivée;82.5 80.0 81.5;244.1;0
+BrandsHatch;sec;arrivée;62.0 61.5 61.8;185.3;0
+BrandsHatch;pluie;arrivée;64.2 61.5 61.6;187.3;1
+Catalunya;sec;arrivée;74.2 73.6 73.5;221.2;0
+Catalunya;pluie;arrivée;75.4 73.2 73.3;221.9;0
+Hockenheim;sec;stagnation;;;0
+Hockenheim;pluie;stagnation;68.2;;0
+IMS;sec;arrivée;55.0 54.5 54.8;164.2;0
+IMS;pluie;arrivée;55.1 53.5 53.5;162.2;0
+Melbourne;sec;arrivée;84.0 83.9 84.2;252.1;0
+Melbourne;pluie;arrivée;84.8 84.0 84.2;252.9;0
+Montreal;sec;stagnation;;;0
+Montreal;pluie;stagnation;;;0
+Monza;sec;arrivée;84.2 83.3 82.7;250.3;0
+Monza;pluie;arrivée;84.0 82.3 82.2;248.5;0
+MoscowRaceway;sec;arrivée;61.4 60.7 61.0;183.1;0
+MoscowRaceway;pluie;stagnation;;;0
+Nuerburgring;sec;arrivée;80.5 80.1 80.3;240.9;0
+Nuerburgring;pluie;arrivée;81.8 80.5 79.7;242.0;0
+Sakhir;sec;stagnation;;;0
+Sakhir;pluie;stagnation;;;0
+SaoPaulo;sec;arrivée;63.6 63.6 63.8;191.1;0
+SaoPaulo;pluie;arrivée;65.0 63.5 63.7;192.2;0
+Sepang;sec;arrivée;86.8 86.3 86.3;259.4;0
+Sepang;pluie;stagnation;87.3;;0
+Shanghai;sec;stagnation;;;0
+Shanghai;pluie;stagnation;;;0
+Silverstone;sec;arrivée;85.2 85.5 85.4;256.1;0
+Silverstone;pluie;arrivée;86.8 84.3 85.8;256.9;0
+Spielberg;sec;stagnation;63.0;;0
+Spielberg;pluie;stagnation;64.0;;0
+YasMarina;sec;arrivée;78.8 78.2 78.1;235.2;0
+YasMarina;pluie;arrivée;79.8 83.3 78.2;241.2;0
