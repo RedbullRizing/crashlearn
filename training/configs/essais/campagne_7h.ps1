@@ -17,7 +17,7 @@ Set-Location $racine
 
 $configurations = [ordered]@{}
 foreach ($nom in $Selection) {
-    $configurations[$nom] = if ($nom -eq 'reference') { 'training/configs/driver3.yaml' } else { "training/configs/essais/$nom.yaml" }
+    $configurations[$nom] = "training/configs/essais/$nom.yaml"
 }
 
 Add-Type -AssemblyName System.Windows.Forms
