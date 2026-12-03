@@ -4,7 +4,7 @@ param(
     [int[]]$Graines = @(1, 2, 3),
     [ValidateRange(1, 2)][int]$Paralleles = 2,
     [int]$MinutesParRun = 46,
-    [int]$MinutesEvaluation = 30,
+    [int]$MinutesEvaluationParGraine = 10,
     [int[]]$SauvegardesEvaluees = @(300, 500, 1000, 1500, 2000, 2500),
     [string[]]$Selection = @('reference', 'prudent', 'lots512', 'prudent_lots512', 'cout02'),
     [switch]$VerifierSeulement,
@@ -130,7 +130,9 @@ try {
     while ($attendus.Count -gt 0 -or $enCours.Count -gt 0) {
         while ($attendus.Count -gt 0 -and $enCours.Count -lt $Paralleles) {
             $suivant = $attendus.Dequeue()
-            if ((Get-Date).AddMinutes($dureeRun + $MinutesEvaluation) -gt $limite) {
+            $aEvaluer = @($reussis.Keys) + @($enCours | ForEach-Object { "g$($_.Graine)" }) + "g$($suivant.Graine)"
+            $reserve = $MinutesEvaluationParGraine * @($aEvaluer | Sort-Object -Unique).Count
+            if ((Get-Date).AddMinutes($dureeRun + $reserve) -gt $limite) {
                 Write-Journal "saute $($suivant.Nom) graine $($suivant.Graine) : pas assez de temps avant la limite"
                 continue
             }
