@@ -76,12 +76,12 @@ Pour ne pas dépendre d'un seul point, le classement porte sur le palier 500k, 1
 
 ## Lectures
 
-- Les lots plus gros combinés à `gamma` 0,995 ou à `learning_rate` 0,0006 passent devant tout le reste. Les écarts entre ces trois premiers réglages sont dans le bruit.
+- Les lots plus gros combinés à `gamma` 0,995 ou à `learning_rate` 0,0006 passent devant tout le reste. Les écarts entre ces trois premiers réglages sont trop faibles pour les départager.
 - `lots1024_gamma995` confirme sur les graines 4 et 5 et tient jusqu'à 2M pas ; `lots1024_lr6e4` s'effondre sur la graine 5 après 1,5M pas.
 - `learning_rate` 0,0001 est nettement moins bon à ce budget : les deux réglages sont en queue de classement.
-- Aller au-delà de 1,5M pas n'a pas apporté de gain net : plusieurs réglages se dégradent, et les quelques remontées sur le modèle final restent dans le bruit.
+- Aller au-delà de 1,5M pas n'a pas apporté de gain net : plusieurs réglages se dégradent, et les quelques remontées sur le modèle final ne dépassent pas l'écart décrit ci-dessous.
 - La régularité de `gamma` 0,995 se paie en vitesse : ses tours sont plus lents que ceux de `lots1024_lr6e4`.
-- Bruit de l'évaluation : le modèle final et sa dernière sauvegarde, à une ou deux mises à jour près, diffèrent en moyenne de 1,1 course sur 12, jusqu'à 5.
+- Écart entre la dernière sauvegarde et le modèle final, à une ou deux mises à jour près : le nombre de courses finies change en moyenne de 1,1 sur 12, jusqu'à 5. Le score est donc sensible à de petits changements de la politique. Ce n'est pas un bruit de mesure : avec ses graines fixes, l'évaluation d'un même modèle redonne le même résultat.
 
 ## Modèle livré
 

@@ -90,7 +90,7 @@ function Complete-Entrainement($tache) {
     return [pscustomobject]@{ Run = $run; Reussi = [bool]$reussi; Minutes = $minutes }
 }
 
-function Invoke-Evaluation([string[]]$runs) {
+function Invoke-Evaluation([string[]]$runs, [string]$groupe) {
     $modeles = @()
     foreach ($run in $runs) {
         foreach ($k in $SauvegardesEvaluees) {
@@ -106,12 +106,13 @@ function Invoke-Evaluation([string[]]$runs) {
     }
     Write-Journal "evaluation de $($modeles.Count) modeles"
     $depart = Get-Date
-    $sortie = Join-Path $dossier 'evaluation-en-cours.txt'
+    $sortie = Join-Path $dossier "evaluation-$groupe.txt"
     $processus = Start-Process docker -ArgumentList "compose run --rm -T sim python -m training.evaluer $($modeles -join ' ')" `
         -PassThru -NoNewWindow -Wait -RedirectStandardOutput $sortie -RedirectStandardError "$sortie.err"
     Get-Content $sortie | Where-Object { $_ -like 'driver3-*' } | Add-Content $evaluations -Encoding ascii
     $minutes = [math]::Round(((Get-Date) - $depart).TotalMinutes, 1)
     Write-Journal "evaluation terminee : code $($processus.ExitCode), $minutes min"
+    return $processus.ExitCode -eq 0
 }
 
 try {
@@ -149,9 +150,13 @@ try {
         }
     }
 
+    $enEchec = @()
     foreach ($groupe in $reussis.Keys) {
         Write-Journal "evaluation du groupe $groupe"
-        Invoke-Evaluation $reussis[$groupe]
+        if (-not (Invoke-Evaluation $reussis[$groupe] $groupe)) { $enEchec += $groupe }
+    }
+    if ($enEchec.Count -gt 0) {
+        throw "evaluation en echec pour $($enEchec -join ' ') : voir les fichiers evaluation-<groupe>.txt.err"
     }
     Write-Journal ("campagne terminee en {0:N2} h" -f ((Get-Date) - $debut).TotalHours)
 }

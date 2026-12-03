@@ -141,11 +141,11 @@ Les deux premiers ont été relancés sur deux graines neuves : `lots1024_gamma9
 
 **Ce qu'on en retient**
 
-- **Des lots plus gros stabilisent l'apprentissage**, surtout associés à `gamma` 0,995 ou à `learning_rate` 0,0006. Les écarts entre les trois premiers réglages sont dans le bruit.
+- **Des lots plus gros stabilisent l'apprentissage**, surtout associés à `gamma` 0,995 ou à `learning_rate` 0,0006. Les écarts entre les trois premiers réglages sont trop faibles pour les départager.
 - **Plus long n'est pas mieux.** Au-delà de 1,5M pas, il n'y a pas de gain net.
 - **Apprendre trop doucement ne marche pas** à ce budget (`learning_rate` 0,0001).
 - **Pénaliser davantage les chocs les réduit**, sans faire finir plus de courses.
-- **Le hasard pèse lourd.** Sur 12 courses, un modèle et sa sauvegarde à une mise à jour près diffèrent en moyenne d'une course, parfois de cinq.
+- **Un score isolé est fragile.** Entre la dernière sauvegarde et le modèle final, à une mise à jour près, le nombre de courses finies sur 12 change en moyenne d'une course, parfois de cinq.
 
 ### Mesure du modèle livré
 
@@ -185,10 +185,12 @@ Les autres graines du même réglage finissent 10 et 11 courses sur 12 à 1,5M p
 
 ```
 make train DRIVER=driver3                                 # même configuration et même graine
-make export RUN=driver3-20261202-013812-ppo DRIVER=driver3 # livrer le run
+make export RUN=<run créé juste avant> DRIVER=driver3     # livrer ce run
 make verify DRIVER=driver3                                # vérifier la livraison
 make evaluer RUN="<run1> <run2>"                          # comparer sur 12 courses
 ```
+
+`make train` nomme chaque run avec sa date : reprendre le nom qu'il affiche, ou le retrouver avec `make runs`. Le run livré, `driver3-20261202-013812-ppo`, n'est que dans le `runs/` du poste qui l'a entraîné ; ses courbes et sa configuration sont dans `archives/`.
 
 L'identité exacte des poids après un nouvel entraînement n'a pas été vérifiée. Tant que la correction de l'export (CRA-103) n'est pas fusionnée, supprimer `submission/driver3/model.onnx.data` avant `make export`.
 
