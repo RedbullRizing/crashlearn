@@ -51,14 +51,16 @@ class Politique(torch.nn.Module):
 
 
 def exporter(model: PPO, dossier: Path) -> None:
+    """Supprime l'ancien model.onnx.data avant onnx.save_model, qui ajouterait les poids
+    à la fin du fichier existant ; pas avant torch.onnx.export, qui écrit model.onnx
+    avec les poids intégrés.
+    """
     dossier.mkdir(parents=True, exist_ok=True)
     chemin = dossier / "model.onnx"
     entree = torch.zeros(1, model.observation_space.shape[0])
     torch.onnx.export(Politique(model.policy).eval(), entree, chemin, opset_version=OPSET,
                       input_names=["obs"], output_names=["action"],
                       dynamic_axes={"obs": {0: "n"}, "action": {0: "n"}}, dynamo=False)
-    # onnx ajoute à la fin d'un .onnx.data existant : on repart d'un fichier vide.
-    # Pas avant torch.onnx.export, qui écrit model.onnx avec les poids intégrés.
     (dossier / "model.onnx.data").unlink(missing_ok=True)
     onnx.save_model(onnx.load(chemin), chemin, save_as_external_data=True,
                     all_tensors_to_one_file=True, location="model.onnx.data", size_threshold=0)
