@@ -1,5 +1,6 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 import { couleurDe } from '../outils.ts'
+import { ecurieDe } from '../scene/livrees.ts'
 import { Realisateur } from '../scene/cameras.ts'
 import { construireDecor } from '../scene/decor.ts'
 import { Voiture } from '../scene/voiture.ts'
@@ -22,7 +23,7 @@ export function lancerCourse(course: Course): void {
   const camera = new PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 20000)
 
   const decor = construireDecor(scene, renderer, course.carte)
-  const voitures = course.voitures.map((v, n) => new Voiture(couleurDe(n), v.nom))
+  const voitures = course.voitures.map((v, n) => new Voiture(couleurDe(n), v.nom, ecurieDe(n)))
   for (const voiture of voitures) scene.add(voiture.groupe)
   const realisateur = new Realisateur(camera, renderer.domElement, decor.camerasTv)
   const lecture = new Lecture(course)

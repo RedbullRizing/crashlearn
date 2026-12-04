@@ -5,6 +5,7 @@ import {
 } from 'three'
 import type { BufferGeometry, Material, Texture } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { Ecurie } from './livrees.ts'
 
 type Contour = readonly (readonly [number, number])[]
 
@@ -17,12 +18,10 @@ const CAPOT: Contour = [[0, 0.04], [-0.07, 0.045], [-0.24, 0.02], [-0.24, -0.02]
 const FOND_PLAT: Contour = [[0.12, 0.11], [-0.24, 0.12], [-0.24, -0.12], [0.12, -0.11]]
 const TAILLE_ETIQUETTE = [0.1, 0.025] as const
 const ASSOMBRI_SI_SORTIE = 0.25
-
-const BLEU_NUIT = '#1b2246'
-const ROUGE = '#d8102a'
-const JAUNE = '#ffc906'
 const DESSUS_CAPOT = 0.1325
 const DESSUS_PONTONS = 0.0755
+const TOILE_CAPOT = [512, 180] as const
+const TOILE_PONTON = [512, 72] as const
 
 function profil(contour: Contour, epaisseur: number, arrondi: number, altitude: number): BufferGeometry {
   const forme = new Shape(contour.map(([x, y]) => new Vector2(x, y)))
@@ -33,6 +32,9 @@ function profil(contour: Contour, epaisseur: number, arrondi: number, altitude: 
 
 const boite = (l: number, h: number, p: number, x: number, y: number, z = 0): BufferGeometry =>
   new BoxGeometry(l, h, p).translate(x, y, z)
+
+const aplat = (l: number, p: number, x: number, y: number, z = 0): BufferGeometry =>
+  new PlaneGeometry(l, p).rotateX(-Math.PI / 2).translate(x, y, z)
 
 function fusion(geometries: BufferGeometry[]): BufferGeometry {
   const fusionnee = mergeGeometries(geometries.map((g) => (g.index ? g.toNonIndexed() : g)))
@@ -51,80 +53,10 @@ interface Pieces {
   readonly casque: BufferGeometry
   readonly pneu: BufferGeometry
   readonly jante: BufferGeometry
-  readonly imageCapot: Texture
-  readonly imagePonton: Texture
   readonly materiauCarbone: Material
   readonly materiauPneu: Material
   readonly materiauJante: Material
 }
-
-function toile(largeur: number, hauteur: number, dessiner: (ctx: CanvasRenderingContext2D) => void): Texture {
-  const canvas = document.createElement('canvas')
-  canvas.width = largeur
-  canvas.height = hauteur
-  dessiner(canvas.getContext('2d')!)
-  const image = new CanvasTexture(canvas)
-  image.colorSpace = SRGBColorSpace
-  image.anisotropy = 4
-  return image
-}
-
-function taureau(ctx: CanvasRenderingContext2D, x: number, y: number, sens: 1 | -1, taille: number): void {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.scale(sens * taille, taille)
-  ctx.fillStyle = ROUGE
-  ctx.beginPath()
-  ctx.moveTo(-1, -0.25)
-  ctx.quadraticCurveTo(-0.3, -0.75, 0.45, -0.45)
-  ctx.lineTo(0.85, -0.85)
-  ctx.lineTo(0.75, -0.3)
-  ctx.lineTo(1, 0.05)
-  ctx.lineTo(0.55, 0.2)
-  ctx.lineTo(0.35, 0.7)
-  ctx.lineTo(0.15, 0.25)
-  ctx.lineTo(-0.45, 0.3)
-  ctx.lineTo(-0.7, 0.75)
-  ctx.lineTo(-0.85, 0.25)
-  ctx.closePath()
-  ctx.fill()
-  ctx.restore()
-}
-
-/** Emblème « soleil et deux taureaux » vu de dessus, l'avant de la voiture vers la droite. */
-function emblemeCapot(ctx: CanvasRenderingContext2D): void {
-  const { width: l, height: h } = ctx.canvas
-  ctx.fillStyle = JAUNE
-  ctx.beginPath()
-  ctx.arc(l / 2, h / 2, h * 0.3, 0, Math.PI * 2)
-  ctx.fill()
-  taureau(ctx, l / 2 - h * 0.55, h / 2, 1, h * 0.36)
-  taureau(ctx, l / 2 + h * 0.55, h / 2, -1, h * 0.36)
-}
-
-/** Bande rouge bordée de jaune sur le dessus des pontons, l'avant vers la droite. */
-function bandePonton(ctx: CanvasRenderingContext2D): void {
-  const { width: l, height: h } = ctx.canvas
-  ctx.fillStyle = JAUNE
-  ctx.beginPath()
-  ctx.moveTo(0, h * 0.2)
-  ctx.lineTo(l, h * 0.05)
-  ctx.lineTo(l, h * 0.95)
-  ctx.lineTo(0, h * 0.8)
-  ctx.closePath()
-  ctx.fill()
-  ctx.fillStyle = ROUGE
-  ctx.beginPath()
-  ctx.moveTo(0, h * 0.32)
-  ctx.lineTo(l, h * 0.2)
-  ctx.lineTo(l, h * 0.8)
-  ctx.lineTo(0, h * 0.68)
-  ctx.closePath()
-  ctx.fill()
-}
-
-const aplat = (l: number, p: number, x: number, y: number, z = 0): BufferGeometry =>
-  new PlaneGeometry(l, p).rotateX(-Math.PI / 2).translate(x, y, z)
 
 let piecesCommunes: Pieces | undefined
 
@@ -141,13 +73,11 @@ function pieces(): Pieces {
       boite(0.012, 0.035, 0.008, 0.3, 0.045, -0.151),
     ]),
     aileronArriere: boite(0.055, 0.008, 0.27, -0.275, 0.2),
-    decorCapot: aplat(0.17, 0.06, -0.115, DESSUS_CAPOT),
+    decorCapot: aplat(0.15, 0.053, -0.137, DESSUS_CAPOT),
     decorPontons: fusion([
       aplat(0.2, 0.028, -0.06, DESSUS_PONTONS, 0.086),
       aplat(0.2, 0.028, -0.06, DESSUS_PONTONS, -0.086),
     ]),
-    imageCapot: toile(512, 180, emblemeCapot),
-    imagePonton: toile(256, 40, bandePonton),
     carbone: fusion([
       profil(FOND_PLAT, 0.006, 0.002, 0.018),
       new TorusGeometry(0.045, 0.006, 6, 16, Math.PI).rotateY(Math.PI / 2).translate(-0.02, 0.105, 0),
@@ -166,6 +96,38 @@ function pieces(): Pieces {
     materiauJante: new MeshStandardMaterial({ color: 0xc8ccd4, metalness: 0.9, roughness: 0.25 }),
   }
   return piecesCommunes
+}
+
+function toile([largeur, hauteur]: readonly [number, number], dessin: Ecurie['embleme']): Texture {
+  const canvas = document.createElement('canvas')
+  canvas.width = largeur
+  canvas.height = hauteur
+  dessin(canvas.getContext('2d')!, largeur, hauteur)
+  const image = new CanvasTexture(canvas)
+  image.colorSpace = SRGBColorSpace
+  image.anisotropy = 4
+  return image
+}
+
+const imagesParEcurie = new Map<Ecurie, { readonly capot: Texture; readonly ponton: Texture }>()
+
+function imagesDe(ecurie: Ecurie): { readonly capot: Texture; readonly ponton: Texture } {
+  let images = imagesParEcurie.get(ecurie)
+  if (!images) {
+    images = { capot: toile(TOILE_CAPOT, ecurie.embleme), ponton: toile(TOILE_PONTON, ecurie.bande) }
+    imagesParEcurie.set(ecurie, images)
+  }
+  return images
+}
+
+const peintureMate = (couleur: string): MeshPhysicalMaterial =>
+  new MeshPhysicalMaterial({ color: couleur, metalness: 0.15, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.4 })
+
+function decalque(image: Texture): MeshStandardMaterial {
+  return new MeshStandardMaterial({
+    map: image, transparent: true, roughness: 0.55, side: DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  })
 }
 
 function etiquette(texte: string, couleur: string): Sprite {
@@ -191,20 +153,10 @@ function etiquette(texte: string, couleur: string): Sprite {
   return sprite
 }
 
-const peintureMate = (couleur: string): MeshPhysicalMaterial =>
-  new MeshPhysicalMaterial({ color: couleur, metalness: 0.15, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.4 })
-
-function decalque(image: Texture): MeshStandardMaterial {
-  return new MeshStandardMaterial({
-    map: image, transparent: true, roughness: 0.55, side: DoubleSide,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-  })
-}
-
 /**
- * Monoplace en livrée Red Bull (bleu nuit mat, nez jaune, dérives rouges,
- * soleil et taureaux sur le capot). La couleur du pilote reste sur le casque
- * et l'aileron arrière, pour distinguer les voitures.
+ * Monoplace aux couleurs d'une écurie (carrosserie, nez, dérives, aileron
+ * arrière, logo sur le capot, bandes sur les pontons). Le casque garde la
+ * couleur du pilote dans le classement.
  */
 export class Voiture {
   readonly groupe = new Group()
@@ -214,25 +166,25 @@ export class Voiture {
   private readonly pivotsAvant: Group[] = []
   private sortie = false
 
-  constructor(couleur: string, nom: string) {
+  constructor(couleur: string, nom: string, ecurie: Ecurie) {
     const p = pieces()
-    const carrosserie = peintureMate(BLEU_NUIT)
-    const nez = peintureMate(JAUNE)
-    const derives = peintureMate(ROUGE)
-    const pilote = new MeshPhysicalMaterial({ color: couleur, metalness: 0.3, roughness: 0.3, clearcoat: 1 })
-    const capot = decalque(p.imageCapot)
-    const pontons = decalque(p.imagePonton)
-    this.livree = [carrosserie, nez, derives, pilote, capot, pontons].map((materiau) => ({
+    const images = imagesDe(ecurie)
+    const carrosserie = peintureMate(ecurie.carrosserie)
+    const nez = peintureMate(ecurie.nez)
+    const derives = peintureMate(ecurie.derives)
+    const aileron = peintureMate(ecurie.aileronArriere)
+    const casque = new MeshPhysicalMaterial({ color: couleur, metalness: 0.3, roughness: 0.3, clearcoat: 1 })
+    const capot = decalque(images.capot)
+    const pontons = decalque(images.ponton)
+    this.livree = [carrosserie, nez, derives, aileron, casque, capot, pontons].map((materiau) => ({
       materiau, teinte: materiau.color.clone(),
     }))
     this.groupe.add(
       new Mesh(p.carrosserie, carrosserie),
       new Mesh(p.nez, nez),
       new Mesh(p.derives, derives),
-      new Mesh(p.aileronArriere, pilote),
-      new Mesh(p.casque, pilote),
-      new Mesh(p.decorCapot, capot),
-      new Mesh(p.decorPontons, pontons),
+      new Mesh(p.aileronArriere, aileron),
+      new Mesh(p.casque, casque),
       new Mesh(p.carbone, p.materiauCarbone),
     )
     for (const [x, z] of ROUES) {
@@ -246,8 +198,9 @@ export class Voiture {
       if (x > 0) this.pivotsAvant.push(pivot)
     }
     this.groupe.traverse((objet) => {
-      objet.castShadow = objet instanceof Mesh && !(objet.material instanceof MeshStandardMaterial && objet.material.map)
+      objet.castShadow = objet instanceof Mesh
     })
+    this.groupe.add(new Mesh(p.decorCapot, capot), new Mesh(p.decorPontons, pontons))
     this.nomAffiche = etiquette(nom, couleur)
     this.groupe.add(this.nomAffiche)
   }

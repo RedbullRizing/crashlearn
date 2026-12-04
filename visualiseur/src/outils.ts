@@ -1,6 +1,6 @@
 import type { Course, Entrainements, Fiche } from './types.ts'
 
-export const COULEURS = ['#ff6b35', '#4cc9f0', '#7bf178', '#f72585'] as const
+export const COULEURS = ['#ff8000', '#27f4d2', '#229971', '#3671c6'] as const
 
 export const couleurDe = (n: number): string => COULEURS[n % COULEURS.length]!
 
