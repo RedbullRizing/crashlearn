@@ -36,7 +36,7 @@ lots512 sur 6 graines : 7,7 courses finies en moyenne, minimum 5.
 # Campagnes longues driver3 des 01 et 02/12/2026 (CRA-99)
 
 46 runs, sans échec. Évaluation : `make evaluer`, 12 courses de validation, sauvegardes à 300k, 500k, 1M, 1,5M, 2M et 2,5M pas (quand elles existent) et modèle final.
-Données : `evaluations_brutes_campagnes.txt` (sorties brutes) et `runs_campagnes.csv` (runs, graines, durées). Chaque réglage a son YAML dans ce dossier ; `reference` est `reference.yaml`, l'ancien `driver3.yaml`. Les campagnes sont lancées par `campagne_7h.ps1`.
+Données : `evaluations_brutes_campagnes.txt` (sorties brutes) et `runs_campagnes.csv` (runs, graines, durées). Chaque réglage a son YAML dans ce dossier ; `reference` est `reference.yaml`, l'ancien `driver3.yaml`.
 
 | Étape | Runs | Pas par run | Durée réelle |
 |---|---|---|---|

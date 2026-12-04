@@ -110,7 +110,7 @@ Le simulateur d'Epitech reste toujours au sec. La pluie est ajoutée par `traini
 
 ## 6. Entraînements, l'un après l'autre
 
-Toutes les mesures ci-dessous viennent de `make evaluer` : **12 courses sur les circuits de validation** (4 par circuit, sec et pluie en alternance), les mêmes pour tous les modèles. Détail dans `training/configs/essais/RESULTATS.md`.
+Toutes les mesures ci-dessous viennent de `make evaluer` : **12 courses sur les circuits de validation** (4 par circuit, sec et pluie en alternance), les mêmes pour tous les modèles. Détail dans `training/configs/essais/RESULTATS-driver3.md`.
 
 ### Essais courts du 18/11 (modèle final, moyenne entre graines)
 
@@ -196,7 +196,5 @@ L'identité exacte des poids après un nouvel entraînement n'a pas été vérif
 
 ## Pour aller plus loin
 
-- `docs/driver3-essais-yaml.ipynb` : les essais courts de réglages.
-- `docs/driver3-entrainements-longs.ipynb` : les campagnes longues, courbes et analyse des abandons.
-- `training/configs/essais/` : les configurations, `RESULTATS.md` et les sorties brutes.
+- `training/configs/essais/` : les configurations, `RESULTATS-driver3.md` et les sorties brutes.
 - `archives/driver3-20261202-*` : les courbes du modèle livré, de la variante rapide et des autres graines.

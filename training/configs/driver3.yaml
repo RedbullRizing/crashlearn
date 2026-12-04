@@ -7,7 +7,7 @@
 # Pressé : chaque pas coûte 0,03 au lieu de 0,01, la lenteur pèse trois fois plus.
 
 graine: 2
-pas: 1500000         # les lots de 1 024 tiennent jusqu'à 1,5M pas, voir essais/RESULTATS.md
+pas: 1500000         # les lots de 1 024 tiennent jusqu'à 1,5M pas, voir essais/RESULTATS-driver3.md
 envs: 8              # un pilote à la fois, un environnement par cœur
 eval_episodes: 2     # par circuit de validation : une course au sec, une sous la pluie
 
