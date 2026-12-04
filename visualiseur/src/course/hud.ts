@@ -1,4 +1,4 @@
-import { couleurDe, echapper, element, formatChrono, formatDuree } from '../outils.ts'
+import { echapper, element, formatChrono, formatDuree } from '../outils.ts'
 import { VUES } from '../scene/cameras.ts'
 import { ARRIVE, SORTI } from '../types.ts'
 import type { Course } from '../types.ts'
@@ -67,7 +67,7 @@ export class Hud {
   private readonly curseur = element<HTMLInputElement>('temps')
   private readonly lecture = element('lecture')
 
-  constructor(course: Course, commandes: Commandes) {
+  constructor(course: Course, commandes: Commandes, couleurs: readonly string[]) {
     this.course = course
     element('hud').hidden = false
     element('titre').textContent = `${course.circuit} · ${course.nom}`
@@ -78,7 +78,7 @@ export class Hud {
       .map(
         (v, n) => `<button class="ligne" data-voiture="${n}">
           <span class="position"></span>
-          <span class="pastille" style="background:${couleurDe(n)}"></span>
+          <span class="pastille" style="background:${couleurs[n]}"></span>
           <span class="nom">${echapper(v.nom)}</span>
           <span class="etat"></span>
         </button>`,

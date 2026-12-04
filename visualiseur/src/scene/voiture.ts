@@ -22,6 +22,9 @@ const DESSUS_CAPOT = 0.1325
 const DESSUS_PONTONS = 0.0755
 const TOILE_CAPOT = [512, 180] as const
 const TOILE_PONTON = [512, 72] as const
+const TOILE_AVANT = [496, 160] as const
+const DESSUS_COQUE = 0.0925
+const DESSUS_AILERON_AVANT = 0.0345
 
 function profil(contour: Contour, epaisseur: number, arrondi: number, altitude: number): BufferGeometry {
   const forme = new Shape(contour.map(([x, y]) => new Vector2(x, y)))
@@ -49,6 +52,8 @@ interface Pieces {
   readonly aileronArriere: BufferGeometry
   readonly decorCapot: BufferGeometry
   readonly decorPontons: BufferGeometry
+  readonly decorAvant: BufferGeometry
+  readonly bandeAileronAvant: BufferGeometry
   readonly carbone: BufferGeometry
   readonly casque: BufferGeometry
   readonly pneu: BufferGeometry
@@ -78,6 +83,8 @@ function pieces(): Pieces {
       aplat(0.2, 0.028, -0.06, DESSUS_PONTONS, 0.086),
       aplat(0.2, 0.028, -0.06, DESSUS_PONTONS, -0.086),
     ]),
+    decorAvant: aplat(0.155, 0.05, 0.1675, DESSUS_COQUE),
+    bandeAileronAvant: aplat(0.018, 0.29, 0.314, DESSUS_AILERON_AVANT),
     carbone: fusion([
       profil(FOND_PLAT, 0.006, 0.002, 0.018),
       new TorusGeometry(0.045, 0.006, 6, 16, Math.PI).rotateY(Math.PI / 2).translate(-0.02, 0.105, 0),
@@ -98,11 +105,11 @@ function pieces(): Pieces {
   return piecesCommunes
 }
 
-function toile([largeur, hauteur]: readonly [number, number], dessin: Ecurie['embleme']): Texture {
+function toile([largeur, hauteur]: readonly [number, number], ...dessins: Ecurie['embleme'][]): Texture {
   const canvas = document.createElement('canvas')
   canvas.width = largeur
   canvas.height = hauteur
-  dessin(canvas.getContext('2d')!, largeur, hauteur)
+  for (const dessin of dessins) dessin(canvas.getContext('2d')!, largeur, hauteur)
   const image = new CanvasTexture(canvas)
   image.colorSpace = SRGBColorSpace
   image.anisotropy = 4
@@ -122,6 +129,18 @@ function imagesDe(ecurie: Ecurie): { readonly capot: Texture; readonly ponton: T
 
 const peintureMate = (couleur: string): MeshPhysicalMaterial =>
   new MeshPhysicalMaterial({ color: couleur, metalness: 0.15, roughness: 0.55, clearcoat: 0.3, clearcoatRoughness: 0.4 })
+
+/** Numéro de course peint sur le nez : les chiffres du nom du pilote, s'il en a. */
+function numeroDe(nom: string, couleur: string): Ecurie['embleme'] {
+  const numero = /\d+/.exec(nom)?.[0] ?? ''
+  return (ctx, l, h) => {
+    ctx.fillStyle = couleur
+    ctx.font = `900 italic ${h * 0.62}px "Helvetica Neue", Arial, sans-serif`
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.fillText(numero, l * 0.2, h / 2)
+  }
+}
 
 function decalque(image: Texture): MeshStandardMaterial {
   return new MeshStandardMaterial({
@@ -154,9 +173,9 @@ function etiquette(texte: string, couleur: string): Sprite {
 }
 
 /**
- * Monoplace aux couleurs d'une écurie (carrosserie, nez, dérives, aileron
- * arrière, logo sur le capot, bandes sur les pontons). Le casque garde la
- * couleur du pilote dans le classement.
+ * Monoplace aux couleurs d'une écurie : carrosserie, nez et son numéro,
+ * aileron avant, dérives, aileron arrière, logo sur le capot, bandes sur les
+ * pontons. Le casque prend la couleur de l'écurie dans le classement.
  */
 export class Voiture {
   readonly groupe = new Group()
@@ -166,8 +185,9 @@ export class Voiture {
   private readonly pivotsAvant: Group[] = []
   private sortie = false
 
-  constructor(couleur: string, nom: string, ecurie: Ecurie) {
+  constructor(nom: string, ecurie: Ecurie) {
     const p = pieces()
+    const couleur = ecurie.couleur
     const images = imagesDe(ecurie)
     const carrosserie = peintureMate(ecurie.carrosserie)
     const nez = peintureMate(ecurie.nez)
@@ -176,7 +196,9 @@ export class Voiture {
     const casque = new MeshPhysicalMaterial({ color: couleur, metalness: 0.3, roughness: 0.3, clearcoat: 1 })
     const capot = decalque(images.capot)
     const pontons = decalque(images.ponton)
-    this.livree = [carrosserie, nez, derives, aileron, casque, capot, pontons].map((materiau) => ({
+    const avant = decalque(toile(TOILE_AVANT, ecurie.avant, numeroDe(nom, ecurie.numero)))
+    const aileronAvant = peintureMate(ecurie.derives)
+    this.livree = [carrosserie, nez, derives, aileron, casque, capot, pontons, avant, aileronAvant].map((materiau) => ({
       materiau, teinte: materiau.color.clone(),
     }))
     this.groupe.add(
@@ -200,7 +222,13 @@ export class Voiture {
     this.groupe.traverse((objet) => {
       objet.castShadow = objet instanceof Mesh
     })
-    this.groupe.add(new Mesh(p.decorCapot, capot), new Mesh(p.decorPontons, pontons))
+    aileronAvant.polygonOffset = true
+    aileronAvant.polygonOffsetFactor = -2
+    aileronAvant.polygonOffsetUnits = -2
+    this.groupe.add(
+      new Mesh(p.decorCapot, capot), new Mesh(p.decorPontons, pontons),
+      new Mesh(p.decorAvant, avant), new Mesh(p.bandeAileronAvant, aileronAvant),
+    )
     this.nomAffiche = etiquette(nom, couleur)
     this.groupe.add(this.nomAffiche)
   }
