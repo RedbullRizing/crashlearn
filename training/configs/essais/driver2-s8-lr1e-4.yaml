@@ -1,0 +1,44 @@
+# Réglages d'entraînement du pilote driver2 : `make train DRIVER=driver2`.
+#
+# Série 8 (CRA-111) : copie de driver2-s7-fine-c5.yaml (affinage du pilote livré avec
+# adversaires, penalite_contact 5, 400k pas) ; seul le taux d'apprentissage change :
+# 1e-4 au lieu de 3e-4, pour limiter la dérive par rapport au pilote livré.
+#
+# Chacun fait diverger son pilote ici, sans toucher à env.py ni train.py. Une
+# option de la ligne de commande (PAS=, ENVS=, GRAINE=) l'emporte sur ce fichier.
+# La configuration effective de chaque run est recopiée dans son meta.json.
+#
+# Pilote livré : PPO 64x64, 8 192 pas par mise à jour (n_steps 1024), 20 passes par
+# mise à jour (n_epochs), choc à 10, un choc ne coupe pas l'épisode.
+# Run driver2-20261202-164854-ppo, série 6 (CRA-108).
+#
+# Série 6 (CRA-108) : remplit la règle sous 0,7 (moyenne 45,25, min 44, Montréal et
+# Monza sous la pluie 8/8, 195,9 s) ; point faible : 3 stagnations à Zandvoort sous
+# la pluie.
+
+graine: 8            # graine 8, retenue dans la série 6 : seule à remplir la règle de CRA-108
+pas: 400000
+depuis: driver2-20261202-200227-ppo
+envs: 8              # un pilote à la fois, un environnement par cœur
+eval_episodes: 2     # par circuit de validation : une course au sec, une sous la pluie
+
+ppo:
+  n_steps: 1024      # × 8 envs = 8 192 pas par mise à jour
+  batch_size: 64
+  gamma: 0.995
+  learning_rate: 0.0001
+  ent_coef: 0.005
+  n_epochs: 20
+
+env:
+  pas_max: 3000      # troncature d'un épisode (150 s)
+  fin_sur_choc: false # entraînement seulement : false = un choc ne coupe pas l'épisode (en course, un choc n'élimine jamais)
+  meteo: true        # adhérence et bruit LiDAR tirés toutes les 20 s
+  adversaires: ["submission/driver1", "submission/driver3", "submission/driver4"]
+
+recompense:          # poids de la récompense par pas, voir training/env.py
+  cout_temps: 0.01
+  poids_douceur: 0.05
+  penalite_choc: 10.0
+  penalite_contact: 5.0
+  penalite_dnf: 10.0
